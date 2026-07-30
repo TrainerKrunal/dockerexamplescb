@@ -1,0 +1,14 @@
+# Use the official Node.js LTS Alpine image
+FROM node:lts-alpine
+
+# Set the working directory inside the image
+WORKDIR /app
+
+# Copy index.js from the computer into the image
+COPY index.js .
+
+# Document the port used by the application
+EXPOSE 3000
+
+# Start the Node.js application
+CMD ["node", "index.js"]
