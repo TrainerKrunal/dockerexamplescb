@@ -67,17 +67,20 @@ Now, let's create a simple web server using Node.js that we can containerize.
 *   **Create a file named `index.js`** with the following code. This application listens on port 3000 and sends a welcome message.
 
     ```javascript
-    var http = require('http');
+   const http = require("http");
 
-    var server = http.createServer(function(request, response) {
-        response.statusCode = 200;
-        response.setHeader('Content-Type', 'text/plain');
-        response.end('Welcome to the World !');
-    });
+const PORT = 3000;
+const HOST = "0.0.0.0";
 
-    server.listen(3000, function() {
-        console.log('Server running on port 3000');
-    });
+const server = http.createServer((request, response) => {
+    response.statusCode = 200;
+    response.setHeader("Content-Type", "text/plain");
+    response.end("Welcome to the Docker World!");
+});
+
+server.listen(PORT, HOST, () => {
+    console.log(`Server is running on port ${PORT}`);
+});
     ```
 
 ---
@@ -89,20 +92,20 @@ Next, create a separate `Dockerfile` specifically for this Node.js application.
 *   **Create a file named `Dockerfile_node`** with the following content:
 
     ```dockerfile
-    # Use an official Node.js image as the base
-    FROM node
+   # Use the official Node.js LTS Alpine image
+FROM node:lts-alpine
 
-    # Set the working directory inside the container
-    WORKDIR /app
+# Set the working directory inside the image
+WORKDIR /app
 
-    # Copy the application file into the container
-    COPY index.js .
+# Copy index.js from the computer into the image
+COPY index.js .
 
-    # Tell Docker that the container listens on port 3000
-    EXPOSE 3000
+# Document the port used by the application
+EXPOSE 3000
 
-    # Define the command to run when the container starts
-    CMD ["node", "index.js"]
+# Start the Node.js application
+CMD ["node", "index.js"]
     ```
 
 ---
@@ -116,20 +119,21 @@ Finally, build the image for your Node.js application and run it as a container.
     *   `-f Dockerfile_node` tells Docker which Dockerfile to use.
 
     ```sh
-    docker build -t my-node-app -f Dockerfile_node .
+    docker build -t my-node-app -f newdockerfile_node .
     ```
 
 *   **Run the container:**
     *   This command runs your new Node.js app container and maps your host port 8080 to the container's port 3000.
 
     ```sh
-    docker run -d -p 8080:3000 --name my-web-app my-node-app
+    docker run --name my-node-container -p 9090:3000 -d my-node-app
     ```
 
 *   **Verify the application is running:**
     *   Use `curl` or your web browser to access the application.
 
     ```sh
-    curl http://localhost:8080
+    curl http://localhost:9090
+    docker logs my-node-container #observe the log you should see Server is running on port 3000
     ```
     You should see the message "Welcome to the World !" in the response.
